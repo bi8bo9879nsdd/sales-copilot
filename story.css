@@ -31,6 +31,7 @@ html[lang=en] .story .story-body h2,html[lang=en] .story .story-body h3,html[lan
 .story-from span{display:grid;place-items:center;width:2em;aspect-ratio:1;border-radius:50%;background:#a3e9bf;font-size:1.18em;font-weight:700}
 .story-from b{font-size:1.13em}
 .story mark{background:var(--mark);font-weight:700;color:inherit;border-radius:.4em;box-shadow:0 0 0 .12em var(--mark);box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.story-letter mark{white-space:nowrap}
 .story-body p{margin:0;text-wrap:pretty}
 .story-body .story-question{padding-right:.6em;gap:.93em}
 .story-accounts{display:block;align-self:center;width:100%;height:clamp(119px,min(14.9vw,26.5svh),255px);object-fit:contain;margin:-.5em 0 -.28em -.6em}

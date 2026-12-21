@@ -4,8 +4,8 @@ const Story=(()=>{
   const matches=hash=>/^(?:#\/?|#\/demo|#\/story(?:\/(?:[1-4]|done))?)?$/.test(hash);
   const link=n=>n===1?'#/demo':'#/story/'+n;
   const sample=[
-    ['你好，我们团队有 18 人，用 Excel 和 WhatsApp 管理销售线索。同事交接时，有时会漏掉客户跟进。','Hi, our team of 18 uses Excel and WhatsApp to manage sales leads. We sometimes miss follow-ups when work changes hands.'],
-    ['我们想找一套 ERP 系统。每月预算是 3,000 港元。请问还有一次性费用吗？',"We're looking for an ERP system. Our budget is HK$3,000 a month. Are there any setup fees?"],
+    ['你好，我们团队有 18 人，用 Excel 和 WhatsApp 管理销售线索。交接时，我们有时会漏跟客户。','Hi, our team of 18 uses Excel and WhatsApp to manage sales leads. We sometimes miss follow-ups when work changes hands.'],
+    ['想用 ERP 管理客户。每月预算是 3,000 港元。请问还有一次性费用吗？',"We're looking for an ERP system. Our budget is HK$3,000 a month. Are there any setup fees?"],
     ['能在下周三前发邮件报价吗？请不要打电话，谢谢。','Could you email a quote by next Wednesday? No calls, please.']
   ];
   const claim='We guarantee a 50% reduction in costs.';
