@@ -50,5 +50,19 @@
   function total(rows){return sumGroup(rows,'Total');}
   function ratio(a,b,m=1){return a==null||b==null||b===0?null:a/b*m;}
   function metrics(r){return {cpm:ratio(r.spend,r.impressions,1000),ctr:ratio(r.clicks,r.impressions),cpc:ratio(r.spend,r.clicks),cvr:ratio(r.orders,r.clicks),cpa:ratio(r.spend,r.orders),cpi:ratio(r.spend,r.installs),cpl:ratio(r.spend,r.leads),qcpl:ratio(r.spend,r.qualified),roas:ratio(r.revenue,r.spend)};}
-  globalThis.AdMetrics={parse,group,total,metrics};
+  function cheapest(rows,key){
+    const eligible=rows.filter(r=>r[key]!=null&&Number.isFinite(r[key]));
+    if(!eligible.length)return null;
+    const low=Math.min(...eligible.map(r=>r[key]));
+    const winners=eligible.filter(r=>Math.abs(r[key]-low)<=Math.max(1,Math.abs(low))*1e-12);
+    return winners.length===1?winners[0].channel:null;
+  }
+  function compare(rows){
+    const byChannel=group(rows).map(r=>({...r,...metrics(r)}));
+    const orders=total(rows).orders;
+    const costs=byChannel.map(r=>r.cpa).filter(v=>v!=null&&v>0);
+    const orderRatio=costs.length<2?null:Math.max(...costs)/Math.min(...costs);
+    return {byChannel,cheapestClick:cheapest(byChannel,'cpc'),cheapestOrder:cheapest(byChannel,'cpa'),cheapestLead:cheapest(byChannel,'cpl'),orderRatio,orderCount:orders};
+  }
+  globalThis.AdMetrics={parse,group,total,metrics,compare};
 })();

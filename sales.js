@@ -87,6 +87,7 @@ function drawIntro(){
   $('work').className='intro';
   $('work').innerHTML='<section class="purpose"><h2>'+t('哪些线索值得跟进？','Which leads deserve a follow-up?')+'</h2>'+
     '<p>'+t('先看客户和渠道，再决定下一次沟通问什么。','Check the market and acquisition costs before planning the next conversation.')+'</p>'+
+    '<a class="tour-launch" href="#/demo"><span aria-hidden="true">▶</span>'+t('体验 60 秒演示','Try the 60-second demo')+ic('arrow')+'</a>'+
     '<ol>'+steps.map(([icon,route,label,text],i)=>'<li><a class="home-path" href="#/'+route+'"><span class="badge b'+i+'">'+ic(icon)+'</span><div><h3>'+label+'</h3><p>'+text+'</p></div>'+ic('next')+'</a></li>').join('')+'</ol></section>'+inputPanel();
   initInput();
 }
@@ -114,6 +115,11 @@ function practiceContent(l){
 }
 function render() {
   document.documentElement.lang={cn:'zh-CN',hk:'zh-HK',en:'en'}[locale];
+  const guided=/^#\/demo(?:\/[1-4])?$/.test(location.hash);
+  document.querySelector('.page').classList.toggle('tour-page',guided);
+  if(guided)return Tour.render();
+  Tour.leave();
+  document.querySelector('.headline h1').innerHTML='AI Sales <span>Copilot</span>';
   const active=report(), intro=onIntro();
   const section=location.hash.slice(2),marketing=['ads','research'].includes(section);
   document.title=(marketing?(section==='ads'?t('广告分析','Campaigns'):t('市场调研','Research'))+' · ':active?t('转化复盘','Conversion review')+' · ':'')+'AI Sales Copilot';
