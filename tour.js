@@ -44,13 +44,13 @@ Best,
 Sam`;
   const task=()=>s.tasks[s.variant]??followUp().action();
   const step=()=>Number(location.hash.split('/')[2])||1;
-  const route=i=>i===1?'#/demo':'#/demo/'+i;
+  const route=i=>i===1?'#/campaign-demo':'#/demo/'+i;
   const btn=(key,label,cls='tour-link')=>`<button type="button" data-tour="${key}" class="${cls}">${label}</button>`;
   const tab=(key,label,selected)=>`<button type="button" data-tour="${key}" aria-pressed="${selected}">${label}</button>`;
   const hint=(title,body,style='')=>`<div class="tour-hint ${style}"><h3>${ic('star')}${title}</h3><p>${body}</p></div>`;
   const steps=()=>[t('广告投放','Campaigns'),t('客户询盘','Enquiry'),t('英文回复','Reply'),t('销售交接','Handover')];
-  function progress(n){
-    return `<div class="tour-progress"><ol aria-label="${t('演示步骤','Demo steps')}">${steps().map((title,i)=>`<li><a href="${route(i+1)}" ${i+1===n?'aria-current="step"':''}><b>${i+1}</b><span>${title}</span></a></li>`).join('')}</ol>
+  function progress(n,labels=steps(),link=route){
+    return `<div class="tour-progress"><ol aria-label="${t('演示步骤','Demo steps')}">${labels.map((title,i)=>`<li><a href="${link(i+1)}" ${i+1===n?'aria-current="step"':''}><b>${i+1}</b><span>${title}</span></a></li>`).join('')}</ol>
       <span class="tour-sample"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M8 2h8m-6 0v8L3 20q-1 2 2 2h14q3 0 2-2l-7-10V2M7 15h10"/></svg>${t('模拟数据','Sample data')}</span></div>`;
   }
   function metrics(){
@@ -218,5 +218,5 @@ ${draft()}`;
       case 'replay':s=initial();location.hash=route(1);break;
     }
   });
-  return {render,leave(){if(active){active=false;s=initial();}}};
+  return {render,progress,leave(){if(active){active=false;s=initial();}}};
 })();

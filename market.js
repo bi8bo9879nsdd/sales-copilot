@@ -68,7 +68,7 @@ const Market=(()=>{
       '<details class="more"><summary>'+t('查看全部指标与计算方式','All metrics and calculations')+'</summary>'+table(Object.keys(metrics()),[...range,{channel:t('全部合计','All channels'),...m}],true)+
       '<p class="sub">'+t('按原始数据合计后再算比率。空值和零分母记为 —。ROAS 衡量归因收入，不代表利润。','Ratios use the sums of raw counts. Missing inputs and zero denominators show —. ROAS measures attributed revenue, not profit.')+'</p>'+
       '<p class="sub">'+t('CPM = 花费 ÷ 曝光 × 1,000，CTR = 点击 ÷ 曝光，CVR = 订单 ÷ 点击，ROAS = 归因收入 ÷ 花费。CPC、CPL、有效 CPL、CPI、CPA 分别是花费除以点击、线索、有效线索、安装、订单。','CPM = spend ÷ impressions × 1,000. CTR = clicks ÷ impressions. CVR = orders ÷ clicks. ROAS = attributed revenue ÷ spend. CPC, CPL, qualified CPL, CPI and CPA divide spend by clicks, leads, qualified leads, installs and orders respectively.')+'</p></details>'+
-      (!ads.sample?'<div class="handoff">'+sel('ad-source',Object.fromEntries(range.map((r,i)=>[i,r.channel])),'0',t('线索渠道','Lead channel'))+fn('ad-lead',t('录入该渠道的线索','Add a lead from this channel'))+'<span class="sub">'+t('仅在确认后保存一条实际咨询。','Only a confirmed enquiry becomes a lead.')+'</span></div>':'<div class="handoff"><a class="tour-launch" href="#/demo">'+t('演示从投放到跟进','Walk through this campaign')+ic('arrow')+'</a></div>')+'</section>';
+      (!ads.sample?'<div class="handoff">'+sel('ad-source',Object.fromEntries(range.map((r,i)=>[i,r.channel])),'0',t('线索渠道','Lead channel'))+fn('ad-lead',t('录入该渠道的线索','Add a lead from this channel'))+'<span class="sub">'+t('仅在确认后保存一条实际咨询。','Only a confirmed enquiry becomes a lead.')+'</span></div>':'<div class="handoff"><a class="tour-launch" href="#/campaign-demo">'+t('演示从投放到跟进','Walk through this campaign')+ic('arrow')+'</a></div>')+'</section>';
  }
  function blank(){return {name:'',url:'',text:'',brief:null,draft:'',mode:'prospect',sample:false};}
  function examples(){
@@ -213,4 +213,3 @@ const Market=(()=>{
  });
  return {render,check,sampleRows:()=>AdMetrics.parse(demo)};
 })();
-

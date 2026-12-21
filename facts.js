@@ -4,7 +4,7 @@
     const out=empty(); if(typeof note!=='string')return out;
     const patterns={
       budget:/(?:[^\n。！？.!?]{0,32}(?:预算|預算|budget|预算上限|預算上限|每月.{0,8}(?:港元|元|HKD|USD|RMB)|HKD\s*[\d,.]+|USD\s*[\d,.]+|\$\s*[\d,.]+|¥\s*[\d,.]+)[^\n。！？.!?]{0,48})/i,
-      objection:/(?:[^\n。！？.!?]{0,35}(?:太贵|太貴|太贵了|too expensive|too costly|价格|價錢|price|pricing|成本|cost|担心|擔心|concern(?:ed)? about|异议|異議|权限|權限|隐私|私隱|privacy|security|implementation|实施|實施)[^\n。！？.!?]{0,55})/i,
+      objection:/(?:[^\n。！？.!?]{0,35}(?:太贵|太貴|太贵了|too expensive|too costly|价格|價錢|price|pricing|成本|cost|担心|擔心|concern(?:ed)? about|setup fees?|一次性费用|一次性費用|初装费|初裝費|异议|異議|权限|權限|隐私|私隱|privacy|security|implementation|实施|實施)[^\n。！？.!?]{0,55})/i,
       contact:/(?:[^\n。！？.!?]{0,24}(?:仅邮件|只发邮件|只用邮件|只通过邮件|只透過郵件|不要打电话|只发电邮|只發電郵|仅限邮件|email me only|no calls|別打電話|不要打電話|勿打电话|勿打電話|email only|by email only|no phone calls|do not call|stop contacting|do not contact|unsubscribe|退订|退訂|停止联系|停止聯絡)[^\n。！？.!?]{0,32})/i,
       timing:/(?:[^\n。！？.!?]{0,30}(?:下周|下週|下星期|明天|后天|後天|本周|本週|next\s+(?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|week)|tomorrow|this\s+week|by\s+\w{3,9}\s+\d{1,2})[^\n。！？.!?]{0,45})/i
     };
@@ -23,4 +23,3 @@
   }
   root.SalesFacts={extract,paused(note){return /(?:不要再联系|停止联系|不再联系|停止聯絡|唔好再聯絡|stop contacting|do not contact|unsubscribe)/i.test(String(note||''));}};
 })(globalThis);
-

@@ -87,7 +87,7 @@ function drawIntro(){
   $('work').className='intro';
   $('work').innerHTML='<section class="purpose"><h2>'+t('哪些线索值得跟进？','Which leads deserve a follow-up?')+'</h2>'+
     '<p>'+t('先看客户和渠道，再决定下一次沟通问什么。','Check the market and acquisition costs before planning the next conversation.')+'</p>'+
-    '<a class="tour-launch" href="#/demo"><span aria-hidden="true">▶</span>'+t('体验 60 秒演示','Try the 60-second demo')+ic('arrow')+'</a>'+
+    '<div class="story-links"><a class="tour-launch" href="#/demo"><span aria-hidden="true">▶</span>'+t('客户询盘演示','Enquiry demo')+ic('arrow')+'</a><a href="#/campaign-demo">'+t('广告投放演示','Campaign demo')+ic('arrow')+'</a></div>'+
     '<ol>'+steps.map(([icon,route,label,text],i)=>'<li><a class="home-path" href="#/'+route+'"><span class="badge b'+i+'">'+ic(icon)+'</span><div><h3>'+label+'</h3><p>'+text+'</p></div>'+ic('next')+'</a></li>').join('')+'</ol></section>'+inputPanel();
   initInput();
 }
@@ -115,10 +115,17 @@ function practiceContent(l){
 }
 function render() {
   document.documentElement.lang={cn:'zh-CN',hk:'zh-HK',en:'en'}[locale];
-  const guided=/^#\/demo(?:\/[1-4])?$/.test(location.hash);
-  document.querySelector('.page').classList.toggle('tour-page',guided);
+  const story=Story.matches(location.hash);
+  const guided=location.hash==='#/campaign-demo'||/^#\/demo\/[1-4]$/.test(location.hash);
+  const page=document.querySelector('.page');
+  page.classList.toggle('tour-page',guided||story);
+  page.classList.toggle('story-page',story);
+  $('wordmark').textContent=story?'AI Sales Copilot':'Copilot';
+  document.querySelector('.brand').href=story?'#/demo':'#/intro';
+  if(!guided)Tour.leave();
+  if(!story)Story.leave();
+  if(story)return Story.render();
   if(guided)return Tour.render();
-  Tour.leave();
   document.querySelector('.headline h1').innerHTML='AI Sales <span>Copilot</span>';
   const active=report(), intro=onIntro();
   const section=location.hash.slice(2),marketing=['ads','research'].includes(section);
@@ -427,6 +434,10 @@ document.addEventListener('submit',ev=>{
   }
   $('popup').close();persist();render();
 });
-window.addEventListener('hashchange',()=>{$('toast').hidden=true;if($('popup').open)$('popup').close();render();window.scrollTo(0,0);});
+window.addEventListener('hashchange',()=>{$('toast').hidden=true;if($('popup').open)$('popup').close();render();window.scrollTo(0,0);
+  if(Story.matches(location.hash)){
+    const heading=document.querySelector('.headline h1');
+    heading.tabIndex=-1;heading.focus({preventScroll:true});
+  }
+});
 render();
-
