@@ -28,7 +28,7 @@ html[lang=en] .story .story-body h2,html[lang=en] .story .story-body h3,html[lan
 .story .story-letter{justify-content:flex-start;gap:.87em}
 .story .story-letter h2{margin:-.11em 0 .03em}
 .story-from{gap:1.05em;font-size:1.02em}
-.story-from span{display:grid;place-items:center;width:2em;aspect-ratio:1;border-radius:50%;background:#a3e9bf;font-size:1.18em;font-weight:700}
+.story-from>span{display:grid;place-items:center;width:2em;aspect-ratio:1;border-radius:50%;background:#a3e9bf;font-size:1.18em;font-weight:700}
 .story-from b{font-size:1.13em}
 .story mark{background:var(--mark);font-weight:700;color:inherit;border-radius:.4em;box-shadow:0 0 0 .12em var(--mark);box-decoration-break:clone;-webkit-box-decoration-break:clone}
 .story-letter mark{white-space:nowrap}
@@ -130,7 +130,7 @@ html[lang=en] .story .story-body h2,html[lang=en] .story .story-body h3,html[lan
  .story .story-body>div,.story .story-body>article{border:0;padding:0;gap:.72em}
  .story .story-body .story-question{border-top:var(--shadowline);padding:1.02em 0 0}
  .story .story-body .story-from{font-size:14px;gap:.56em}
- .story-from span{width:1.96em;font-size:1em}
+ .story-from>span{width:1.96em;font-size:1em}
  .story .story-letter h2{margin:0}
  .story-page .story .story-body h2{font-size:clamp(22px,5.7vw,27px)}
  .story .story-body .story-accounts{margin:0;width:95px;grid-column:2;grid-row:1/3}

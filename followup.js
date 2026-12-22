@@ -73,7 +73,21 @@ const FollowUp = (() => {
   function content(){
     if(tab==='email')return edited??deal.email;
     if(tab==='prompt')return deal.prompt;
-    return JSON.stringify(deal.record,null,2);
+    const {seats,monthly,history,record:r}=deal;
+    return [
+      t('Alex · 运营部 ｜ 需求确认中','Alex · Operations  |  Discovery'),
+      t('仅邮件联系 · 期望下周三前收到报价','Email only · Quote requested by next Wednesday'),
+      '',
+      t('交接时容易漏跟客户。',r.problem),
+      r.summaryOnly?t('登录账号 '+seats+' 个，另有 '+r.summaryOnly+' 人只看周报。',seats+(seats===1?' login':' logins')+' · '+r.summaryOnly+' on weekly reports only'):t('18 人都需要登录。','All 18 people need access.'),
+      t('模拟月费 ','Sample monthly cost  ')+money(monthly)+' / '+t('预算 ','budget ')+money(budget),
+      t('一次性费用待核实，报价尚未确认。','Setup fee unknown · Quote pending review'),
+      '',
+      t('销售跟进 · ','Sales · ')+t(deal.gap<0?'询问能否分批上线。':'确认权限和客户交接流程。',r.sales),
+      t('产品核实 · ','Product · ')+t(history?'能否迁移 WhatsApp 聊天记录，以及实施费。':'Excel 导入字段和实施费。',r.product),
+      '',
+      t('负责人 Sam · 模拟草稿，未发送','Sam · Sample draft · Nothing sent')
+    ].join('\n');
   }
   function handoff(){
     const tabs=Object.entries(modes()).map(([id,label])=>
@@ -82,7 +96,7 @@ const FollowUp = (() => {
     return `<div class="story-compose deal-output">
       <div class="story-row"><div class="output-tabs" role="group" aria-label="${t('交接材料','Materials')}">${tabs}</div>
         <button class="iconbtn" type="button" data-deal="copy" aria-label="${t('复制内容','Copy text')}" title="${t('复制内容','Copy text')}">${ic('copy')}</button></div>
-      <textarea id="follow-draft" aria-label="${modes()[tab]}" lang="en" spellcheck="false" rows="12" maxlength="3500" ${tab==='email'?'':'readonly'}>${e(content())}</textarea>
+      <textarea id="follow-draft" aria-label="${modes()[tab]}" lang="${tab==='record'?document.documentElement.lang:'en'}" spellcheck="false" rows="12" maxlength="3500" ${tab==='email'?'':'readonly'}>${e(content())}</textarea>
       ${tab==='email'?`<div class="story-row"><button class="tour-link" type="button" data-deal="restore">${ic('reset')}${t('恢复原稿','Reset draft')}</button><button class="tour-link" type="button" data-deal="risk">${t('试加「免费迁移」','Test free migration')}</button></div>`:''}
     </div><div class="story-question">
       <h2>${t('暂不报价','Hold the quote')}</h2>
