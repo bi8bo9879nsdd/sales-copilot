@@ -1,10 +1,22 @@
 'use strict';
 // A value is either original user text or a pair [简中, English] for bilingual interface and source material.
 let locale = 'cn';
-let hk;
+let hk, loadingHK=false;
+// The dictionary is optional. Keep a readable Chinese page if it cannot load.
+function requestHK(){
+  if(loadingHK || typeof document==='undefined')return;
+  loadingHK=true;
+  const dictionary=document.createElement('script');
+  dictionary.src='./vendor/cn2t.js';
+  dictionary.async=true;
+  dictionary.onload=()=>{if(locale==='hk'&&typeof render==='function'&&globalThis.OpenCC?.Converter)render();};
+  dictionary.onerror=()=>{loadingHK=false;if(locale==='hk'&&typeof toast==='function')toast('繁體字典載入失敗，暫用簡體顯示。');};
+  document.head.appendChild(dictionary);
+}
 function tr(zh, en, lang=locale) {
   if (lang === 'en') return en;
   if (lang !== 'hk') return zh;
+  if (!globalThis.OpenCC?.Converter){if(locale==='hk')requestHK();return zh;}
   hk ||= OpenCC.Converter({from:'cn',to:'hk'});
   return hk(zh).replaceAll('客户','客戶').replaceAll('用户','用戶').replaceAll('演示','示範').replaceAll('模塊','模組');
 }

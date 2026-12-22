@@ -190,3 +190,17 @@ html[lang=en] .story .story-body h2{-webkit-text-stroke:.009em}
  .story .story-body .story-accounts{width:65px}
  .story .tour-end .primary{padding-inline:.68em;font-size:13.5px}
 }
+
+.story-page .tour.story.fallback{display:block;min-height:0;padding:clamp(20px,4vw,54px);line-height:1.6}
+.fallback article{max-width:68ch;margin:auto}
+.fallback p,.fallback h2,.fallback summary{margin-top:.72em}
+.fallback summary{font-weight:700;cursor:pointer}
+.fallback article+article{margin-top:1.6em;padding-top:1.6em;border-top:1px solid #c8c2b7}
+html[lang=en] .fallback{display:flex!important;flex-direction:column-reverse}
+html[lang=en] .fallback article+article{border:0;margin:0 auto 1.6em;padding:0 0 1.6em;border-bottom:1px solid #c8c2b7}
+
+html:not([lang=en]) .story-page .headline :is(h1,p),html:not([lang=en]) .story-page .story-body :is(h2,h3){
+ font-family:"PingFang SC","Microsoft YaHei UI","Microsoft YaHei","Noto Sans SC",sans-serif;
+}
+html:not([lang=en]) .story-page .headline h1{font-weight:700}
+html:not([lang=en]) .story-page .headline p{text-wrap:pretty;line-height:1.38}

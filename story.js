@@ -1,8 +1,8 @@
 'use strict';
 // The sample lives in this tab only. It never enters the workspace or its lead history.
 const Story=(()=>{
-  const matches=hash=>/^(?:#\/?|#\/demo|#\/story(?:\/(?:[1-4]|done))?)?$/.test(hash);
-  const link=n=>n===1?'#/demo':'#/story/'+n;
+  const matches=hash=>/^(?:#\/?|#\/demo|#\/story(?:\/(?:[1-4]|done|scope|handoff))?)?$/.test(hash);
+  const link=n=>'#/story/'+n;
   const sample=[
     ['你好，我们团队有 18 人，用 Excel 和 WhatsApp 管理销售线索。交接时，我们有时会漏跟客户。','Hi, our team of 18 uses Excel and WhatsApp to manage sales leads. We sometimes miss follow-ups when work changes hands.'],
     ['想用 ERP 管理客户。每月预算是 3,000 港元。请问还有一次性费用吗？',"We're looking for an ERP system. Our budget is HK$3,000 a month. Are there any setup fees?"],
@@ -29,7 +29,7 @@ const Story=(()=>{
   const draft=()=>edited??template();
   const flag=text=>ClaimReview.check(text,source).filter(item=>item.status==='review');
   const action=(key,text)=>`<button type="button" data-story="${key}" class="tour-link">${text}</button>`;
-  function intro(){
+  function intro(quick){
     const team=t('团队有 18 人','team of 18');
     const budget=t('每月预算是 3,000 港元','HK$3,000 a month');
     const letter=sample.map(line=>'<p>'+e(v(line)).replace(team,'<mark>'+team+'</mark>').replace(budget,'<mark>'+budget+'</mark>')+'</p>').join('');
@@ -41,11 +41,14 @@ const Story=(()=>{
       <img class="story-accounts" src="./assets/accounts.png" alt="" fetchpriority="high">
       <h2>${t('18 个人，18 个账号？','18 people, 18 accounts?')}</h2>
       <p>${t('报价前，先问清楚谁需要登录系统。','Before quoting, find out who actually needs to sign in.')}</p>
+      <a href="${quick?'#/story/2':'#/story/scope'}" class="tour-link skip-to-reply">${quick?t('逐步分析原始来信','Explore the enquiry in detail'):t('直接看客户回信','Skip to Alex’s reply')}${ic('arrow')}</a>
     </div>`;
   }
   function needs(){
     const f=facts(locale);
+    const matched=interpret({note:sample.map(line=>v(line,'en')).join('\n'),stage:1});
     const rows=[
+      [t('场景匹配','Text match'),matched.keys.map(k=>v(profile[k].name)).join(' / ')],
       [t('预算','Budget'),f.budget],
       [t('费用顾虑','Concern'),f.objection],
       [t('报价时间','Timing'),f.timing],
@@ -100,14 +103,15 @@ const Story=(()=>{
         <div class="story-callout ${state}"><h3>${ic('star')}${title}</h3>
         ${!testHit&&quote?'<p class="story-quote">'+e(quote)+'</p>':''}<p>${content}</p></div>
         <p class="story-small">${!done?t('只在模拟副本中测试，原稿保留。','This test uses a copy. Your draft stays intact.'):t('规则只能发现部分风险，发送前仍需人工核对。','Rules can miss claims. Review before sending.')}</p>
-        ${done&&!hold?`<a class="tour-link" href="#/intro">${t('用自己的材料试试','Try your own notes')}${ic('arrow')}</a>`:''}
+        ${done&&!hold?`<a class="tour-link" data-story="restart" href="#/demo">${ic('reset')}${t('重新演示','Restart demo')}</a>`:''}
       </div>`;
   }
   function render(){
+    const quick=!location.hash.startsWith('#/story/');
     const done=location.hash==='#/story/done';
     const n=done?4:Number(location.hash.split('/')[2])||1;
     const titles=[
-      [t('一个 18 人的团队','A team of 18'),t('这份报价该按几个账号来算？','How many accounts should we quote for?')],
+      [t('报价前，先问清楚','Before you quote'),t('帮 ERP 销售核算费用，检查回复。','Help ERP sales teams estimate costs and review replies.')],
       [t('弄清客户需求','What Alex needs'),t('区分客户已经告诉我们的事和仍要确认的事。','What do we still need to ask?')],
       [t('准备英文回复','An email to Alex'),t('把客户的顾虑变成一个具体的问题。','Ask about access before quoting.')],
       [done?t('交给销售复核','Final check'):t('核对销售承诺','Check the claim'),done?t('草稿仅供复核，没有发送邮件。','Draft only. No email has been sent.'):t('把测试语句与产品资料放在一起看。','Compare the proposed claim with the product notes.')]
@@ -120,18 +124,19 @@ const Story=(()=>{
       <label class="languages">${ic('globe')}<span>${languages[locale]}</span>${ic('down')}
       <select id="locale" aria-label="语言 / Language">${langOpts(locale)}</select></label>`;
     $('foot').replaceChildren();
-    const notices=[clock+t('约 1 分钟 · 4 步','1 minute · 4 steps'),t('从模拟来信中提取','Extracted from the sample email'),t('可直接编辑，不会发送','Editable draft · No email is sent'),t('仅在本机核对，不会发送','Checked locally · No email is sent')];
+    if(location.hash==='#/story/scope'||location.hash==='#/story/handoff')return FollowUp.render(location.hash.endsWith('/handoff'));
+    const notices=[clock+(quick?t('约 30 秒 · 3 步','30 sec · 3 steps'):t('详细演示 · 4 步','Detailed walkthrough')),t('从模拟来信中提取','Extracted from the sample email'),t('可直接编辑，不会发送','Editable draft · No email is sent'),t('仅在本机核对，不会发送','Checked locally · No email is sent')];
     const held=done&&(!draft().trim()||flag(draft()).length);
     const actions=[t('整理客户需求','Identify needs'),t('准备英文回复','Draft a reply'),t('测试节省 50% 的说法','Test the 50% claim'),t('移除这句承诺','Remove this claim')];
-    const next=done?(held?link(3):link(1)):(n===4?'#/story/done':link(n+1));
-    const nextLabel=done?(held?t('返回修改','Edit the reply'):t('重新演示','Restart demo')):actions[n-1];
+    const next=quick?'#/story/scope':done?(held?link(3):'#/story/scope'):(n===4?'#/story/done':link(n+1));
+    const nextLabel=quick?t('查看客户回信','See Alex’s reply'):done?(held?t('返回修改','Edit the reply'):t('查看模拟回信','See Alex’s reply')):actions[n-1];
     const back=n===1?'':`<a class="tour-back" href="${link(n-1)}">${ic('arrow')}${t('上一步','Back')}</a>`;
     const work=$('work');
     work.className='tour story story-'+n+(done?' story-done':'');
-    work.innerHTML=Tour.progress(n,nameplates(),link)+
-      `<div class="story-body">${[intro,needs,compose,review][n-1](done)}</div>
+    work.innerHTML=(quick?FollowUp.progress(1):Tour.progress(n,nameplates(),link))+
+      `<div class="story-body">${n===1?intro(quick):[null,needs,compose,review][n-1](done)}</div>
       <div class="tour-end">${back}<span id="story-note" aria-live="polite">${notices[n-1]}</span>
-        <a class="primary" id="story-next" href="${next}" ${done&&!held?'data-story="restart"':''}>${nextLabel}${ic(done&&!held?'reset':'arrow')}</a></div>`;
+        <a class="primary" id="story-next" href="${next}">${nextLabel}${ic('arrow')}</a></div>`;
     if(n===3)checkEmpty();
   }
   function checkEmpty(){
@@ -148,7 +153,7 @@ const Story=(()=>{
     if(control.getAttribute('aria-disabled')==='true'){ev.preventDefault();$('story-draft')?.focus();return;}
     switch(control.dataset.story){
       case 'restore':edited=null;$('story-draft').value=draft();checkEmpty();break;
-      case 'restart':edited=null;break;
+      case 'restart':edited=null;FollowUp.reset();break;
       case 'copy':
         try{await navigator.clipboard.writeText(draft());toast(t('已复制英文草稿','Draft copied'));}
         catch{
@@ -160,5 +165,5 @@ const Story=(()=>{
         break;
     }
   });
-  return {matches,render,leave(){edited=null;}};
+  return {matches,render,leave(){edited=null;FollowUp.reset();}};
 })();
