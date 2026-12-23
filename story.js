@@ -1,7 +1,7 @@
 'use strict';
 // The sample lives in this tab only. It never enters the workspace or its lead history.
 const Story=(()=>{
-  const matches=hash=>/^(?:#\/?|#\/demo|#\/story(?:\/(?:[1-4]|done|scope|handoff))?)?$/.test(hash);
+  const matches=hash=>/^#\/(?:demo|story(?:\/(?:[1-4]|done|scope|handoff))?)$/.test(hash);
   const link=n=>'#/story/'+n;
   const sample=[
     ['你好，我们团队有 18 人，用 Excel 和 WhatsApp 管理销售线索。交接时，我们有时会漏跟客户。','Hi, our team of 18 uses Excel and WhatsApp to manage sales leads. We sometimes miss follow-ups when work changes hands.'],
@@ -120,7 +120,7 @@ const Story=(()=>{
     document.title=nameplates()[n-1]+' · AI Sales Copilot';
     document.querySelector('.headline h1').textContent=title;
     $('subtitle').textContent=sub;
-    const toolsLabel=t('完整工具','All tools');
+    const toolsLabel=t('返回首页','Home');
     $('nav').innerHTML=`<a class="story-radar" href="#/founders">${t('创业者雷达','Founder radar')}</a>
       <a class="story-tools" href="#/intro" aria-label="${toolsLabel}" title="${toolsLabel}">${grid}<span>${toolsLabel}</span></a>
       <label class="languages">${ic('globe')}<span>${languages[locale]}</span>${ic('down')}

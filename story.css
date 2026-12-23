@@ -196,7 +196,7 @@ html[lang=en] .story .story-body h2{-webkit-text-stroke:.009em}
  .story .tour-end .primary{padding-inline:.68em;font-size:13.5px}
 }
 
-.story-page .tour.story.fallback{display:block;min-height:0;padding:clamp(20px,4vw,54px);line-height:1.6}
+.overview .fallback{grid-column:1/-1;padding:clamp(20px,4vw,54px);line-height:1.6}
 .fallback article{max-width:68ch;margin:auto}
 .fallback p,.fallback h2,.fallback summary{margin-top:.72em}
 .fallback summary{font-weight:700;cursor:pointer}

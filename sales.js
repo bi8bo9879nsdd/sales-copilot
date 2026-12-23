@@ -79,18 +79,30 @@ function inputPanel() {
     primary('try',t('准备跟进问题','Prepare follow-up questions'))+'</section>';
 }
 function drawIntro(){
-  const steps=[
-    ['search','research',t('市场调研','Research the market'),t('核对公开资料，拟一封英文开发信。','Review public sources and draft an opening email.')],
-    ['team','founders',t('创业者雷达','Founder radar'),t('深港团队的产品、收费方式和访谈问题。','Explore how founders in Hong Kong and Shenzhen sell their products.')],
-    ['web','ads',t('广告分析','Compare campaigns'),t('导入投放表，比较各渠道的获客与成交成本。','Import a report and compare lead and order costs.')],
-    ['edit','sales',t('销售工作台','Follow up with a lead'),t('核对客户顾虑，编辑跟进邮件和 ERP 记录。','Check concerns, then edit an email and an ERP note.')]
+  const cases=[
+    ['demo',t('客户询盘 · 报价','Enquiry · Pricing'),t('18 个人，需要买 18 个账号吗？','Does a team of 18 need 18 accounts?')],
+    ['story/3',t('客户询盘 · 英文回信','Enquiry · Email review'),t('回信里能承诺「节省 50%」吗？','Can we promise 50% savings in our reply?')],
+    ['campaign-demo',t('广告投放 · 渠道对比','Ad spend · Channels'),t('点击更便宜，为什么每单反而更贵？','Why do cheaper clicks cost more per order?')]
   ];
-  $('work').className='intro';
-  $('work').innerHTML='<section class="purpose"><h2>'+t('哪些线索值得跟进？','Which leads deserve a follow-up?')+'</h2>'+
-    '<p>'+t('先看客户和渠道，再决定下一次沟通问什么。','Check the market and acquisition costs before planning the next conversation.')+'</p>'+
-    '<div class="story-links"><a class="tour-launch" href="#/demo"><span aria-hidden="true">▶</span>'+t('客户询盘演示','Enquiry demo')+ic('arrow')+'</a><a href="#/campaign-demo">'+t('广告投放演示','Campaign demo')+ic('arrow')+'</a></div>'+
-    '<ol>'+steps.map(([icon,route,label,text],i)=>'<li><a class="home-path" href="#/'+route+'"><span class="badge b'+i+'">'+ic(icon)+'</span><div><h3>'+label+'</h3><p>'+text+'</p></div>'+ic('next')+'</a></li>').join('')+'</ol></section>'+inputPanel();
-  initInput();
+  const steps=[
+    ['search','research',t('市场调研','Market research'),t('整理公开资料，找出值得追问的细节。','Turn public sources into discovery questions.')],
+    ['team','founders',t('创业者雷达','Founder radar'),t('了解深港团队怎么收费，准备访谈。','Compare business models and prepare interviews.')],
+    ['web','ads',t('广告分析','Campaign analysis'),t('比较不同渠道的线索成本和订单成本。','Compare costs per lead and per order.')],
+    ['edit','sales',t('销售工作台','Sales workspace'),t('梳理客户需求，起草回信和交接记录。','Review enquiries, draft replies and hand off leads.')],
+    ['list','review',t('转化复盘','Conversion review'),t('看各渠道的线索走到了销售的哪一步。','See how far leads progress by channel.')]
+  ];
+  $('subtitle').textContent=t('帮销售团队筛选线索、核算报价、跟进客户。','Qualify leads, check quotes and plan follow-ups.');
+  $('work').className='intro overview';
+  $('work').innerHTML=`<section class="case-list">
+    <h2>${ic('star')}${t('看模拟案例','Explore examples')}</h2>
+    <ol>${cases.map(([route,topic,question],i)=>`<li><a href="#/${route}">
+      <div><span>0${i+1} · ${topic}</span><h3>${question}</h3></div>${ic('arrow')}
+    </a></li>`).join('')}</ol>
+    </section><section class="purpose">
+    <h2>${t('用工具','Sales tools')}</h2>
+    <ol>${steps.map(([icon,route,label,text],i)=>`<li><a class="home-path" href="#/${route}">
+      <span class="badge b${i}">${ic(icon)}</span><div><h3>${label}</h3><p>${text}</p></div>${ic('next')}
+    </a></li>`).join('')}</ol></section>`;
 }
 function initInput(){
   $('material').value=inputText??'';
@@ -122,7 +134,7 @@ function render() {
   page.classList.toggle('tour-page',guided||story);
   page.classList.toggle('story-page',story);
   $('wordmark').textContent=story?'AI Sales Copilot':'Copilot';
-  document.querySelector('.brand').href=story?'#/demo':'#/intro';
+  document.querySelector('.brand').href='#/intro';
   if(!guided)Tour.leave();
   if(!story)Story.leave();
   if(story)return Story.render();
