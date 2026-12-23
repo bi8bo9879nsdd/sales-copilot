@@ -15,7 +15,11 @@ const Market=(()=>{
  function render(section){
    if(startSample && section==='ads'){startSample=false;analyse(demo,true);return;}
    const w=$('work');w.className='market '+section;
-   w.innerHTML=section==='ads'?(ads.grouped?results():upload()):researchPanel();
+   if(section==='ads'){w.innerHTML=ads.grouped?results():upload();return;}
+   w.innerHTML='<div class="research-switch">'+
+     [['research',t('资料分析','Source review')],['founders',t('创业者雷达','Founder radar')]].map(([id,label])=>
+       '<a href="#/'+id+'" '+(id===section?'aria-current="page"':'')+'>'+label+'</a>').join('')+
+     '</div>'+(section==='founders'?Founders.panel():researchPanel());
  }
  function upload(){
    return '<section class="m-half">'+title(t('广告分析','Campaign analysis'))+

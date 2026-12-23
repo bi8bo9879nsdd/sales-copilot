@@ -9,6 +9,11 @@
 .story-page .headline h1{font-size:clamp(39px,min(5.45vw,9.7svh),94px);letter-spacing:-.027em;line-height:1.12;margin-bottom:.11em}
 .story-page .harbour{right:1%;width:34%;height:91%}
 .story-page header .story-tools{gap:.55em}
+@media(max-width:530px){
+  .story-page header .story-tools span{display:none}
+  .story-page header .story-tools[title] svg{display:block;width:18px;height:18px}
+  .story-page header .story-tools{justify-content:center;min-width:25px}
+}
 .story-page .headline p,html[lang=en] .story-page .headline p{font-size:clamp(18px,1.91vw,33px);line-height:1.33}
 .story-page .tour.story{
   display:grid;grid-template-rows:auto 1fr auto;min-height:clamp(466px,min(38.2vw,68svh),710px);

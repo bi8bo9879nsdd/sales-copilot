@@ -120,7 +120,9 @@ const Story=(()=>{
     document.title=nameplates()[n-1]+' · AI Sales Copilot';
     document.querySelector('.headline h1').textContent=title;
     $('subtitle').textContent=sub;
-    $('nav').innerHTML=`<a class="story-tools" href="#/intro">${grid}${t('完整工具','All tools')}</a>
+    const toolsLabel=t('完整工具','All tools');
+    $('nav').innerHTML=`<a class="story-radar" href="#/founders">${t('创业者雷达','Founder radar')}</a>
+      <a class="story-tools" href="#/intro" aria-label="${toolsLabel}" title="${toolsLabel}">${grid}<span>${toolsLabel}</span></a>
       <label class="languages">${ic('globe')}<span>${languages[locale]}</span>${ic('down')}
       <select id="locale" aria-label="语言 / Language">${langOpts(locale)}</select></label>`;
     $('foot').replaceChildren();

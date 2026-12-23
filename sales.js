@@ -37,7 +37,7 @@ const primary=(action,title,icon=true)=>'<button type="button" class="primary" d
 const saved=()=>{try{const db=JSON.parse(localStorage.getItem(storeKey)); if(Array.isArray(db?.leads) && (db.active==='practice'||db.leads.some(x=>x.id===db.active)))return db;}catch{}return null;};
 let practice=newPractice();
 let state=saved()||{leads:[],active:'practice',lang:'en'};
-const onIntro=()=>!['#/review','#/sales','#/ads','#/research'].includes(location.hash);
+const onIntro=()=>!['#/review','#/sales','#/ads','#/research','#/founders'].includes(location.hash);
 let inputText=null;
 locale=state.lang;
 const preferred=new URLSearchParams(location.search).get('lang');
@@ -81,6 +81,7 @@ function inputPanel() {
 function drawIntro(){
   const steps=[
     ['search','research',t('市场调研','Research the market'),t('核对公开资料，拟一封英文开发信。','Review public sources and draft an opening email.')],
+    ['team','founders',t('创业者雷达','Founder radar'),t('深港团队的产品、收费方式和访谈问题。','Explore how founders in Hong Kong and Shenzhen sell their products.')],
     ['web','ads',t('广告分析','Compare campaigns'),t('导入投放表，比较各渠道的获客与成交成本。','Import a report and compare lead and order costs.')],
     ['edit','sales',t('销售工作台','Follow up with a lead'),t('核对客户顾虑，编辑跟进邮件和 ERP 记录。','Check concerns, then edit an email and an ERP note.')]
   ];
@@ -128,10 +129,10 @@ function render() {
   if(guided)return Tour.render();
   document.querySelector('.headline h1').innerHTML='AI Sales <span>Copilot</span>';
   const active=report(), intro=onIntro();
-  const section=location.hash.slice(2),marketing=['ads','research'].includes(section);
+  const section=location.hash.slice(2),marketing=['ads','research','founders'].includes(section);
   document.title=(marketing?(section==='ads'?t('广告分析','Campaigns'):t('市场调研','Research'))+' · ':active?t('转化复盘','Conversion review')+' · ':'')+'AI Sales Copilot';
   $('nav').innerHTML='<a href="#/intro" '+(intro?'aria-current="page"':'')+'>'+t('首页','Home')+'</a>'+
-    '<a href="#/research" '+(section==='research'?'aria-current="page"':'')+'>'+t('市场调研','Research')+'</a>'+
+    '<a href="#/research" '+(['research','founders'].includes(section)?'aria-current="page"':'')+'>'+t('市场调研','Research')+'</a>'+
     '<a href="#/ads" '+(section==='ads'?'aria-current="page"':'')+'>'+t('广告分析','Campaigns')+'</a>'+
     '<a href="#/sales" '+(section==='sales'?'aria-current="page"':'')+'>'+t('销售工作台','Workspace')+'</a>'+
     '<a href="#/review" '+(active?'aria-current="page"':'')+'>'+t('转化复盘','Review')+'</a>'+
@@ -140,6 +141,11 @@ function render() {
   $('subtitle').textContent=t('从市场调研到销售跟进','Market research and sales follow-up');
   $('foot').innerHTML='<button data-do="about">'+(canStore?t('本机处理 · 邮件仅生成草稿','Local processing · Drafts only'):t('仅本次会话','Session only'))+'</button>'+
     ((intro||marketing)?'<button data-do="about">'+t('工作原理','How it works')+ic('next')+'</button>':'<button data-do="reset">'+ic('reset')+t('清空即时分析','Clear quick analysis')+'</button>');
+  if(section==='founders'){
+    document.title=t('创业者雷达','Founder radar')+' · AI Sales Copilot';
+    $('subtitle').textContent=t('从开源项目到第一笔订单','From open source to a first sale');
+    $('foot').innerHTML='<span>'+t('公开资料研究 · 不是实际客户记录','Public research · Not customer records')+'</span><span>'+t('仅在本机处理','Local only')+'</span>';
+  }
   if(marketing)return Market.render(section);
   if(intro)return drawIntro();
   $('work').className=active?'review':'workspace';
