@@ -10,7 +10,7 @@ body .page{width:100%;max-width:none;--reading:18px}
 body.on-home{background:white}
 body .page header{position:relative;display:flex;align-items:center;gap:32px;height:76px;padding:0 var(--edge);background:white;border:0;z-index:10}
 html body .page header .brand{font:950 25px/1 var(--font);letter-spacing:0;white-space:nowrap;gap:10px}
-body .page header .brand img{width:39px;height:39px}
+body .page header .brand img{width:43px;height:43px}
 #wordmark span{color:var(--blue)}
 html body .page header #nav{display:flex;position:static;justify-content:flex-end;flex:1;width:auto;gap:32px;font-size:16px;height:100%;font-weight:800}
 #nav a,#nav summary{display:flex;align-items:center;justify-content:center;cursor:pointer;list-style:none;gap:6px}
@@ -35,9 +35,20 @@ html body .page .mast #subtitle{letter-spacing:0;font:600 17px/1.55 var(--font);
 body.on-home .page .mast{height:clamp(426px,34vw,655px);padding-block:0;background:#e1f4ff}
 .on-home #sky{position:absolute;inset:0;background:url("./assets/sky.webp") center/100% 100% no-repeat;z-index:-1;pointer-events:none}
 .on-home .mast .headline{padding-bottom:2%}
-html body.on-home .page .mast .headline h1{font-size:78px;font-weight:1000;line-height:1.1;white-space:nowrap;color:#0d214b;margin-bottom:24px}
+html body.on-home .page .mast .headline h1{font-size:78px;font-weight:1000;line-height:1.1;white-space:nowrap;color:#0d214b;margin-bottom:max(.4em,17px)}
 .on-home h1 span{display:inline-block;color:#1559ea;position:relative}
-.on-home h1 span:before{position:absolute;content:"";inset:auto 0 0 3%;height:9%;border-radius:50%;border-top:6px solid #ffbe27;transform:rotate(-3deg);z-index:-1}
+.on-home h1 span::before,.on-home h1 span::after{
+  content:"";position:absolute;inset:auto 0 -.25em 1%;
+  height:.31em;transform:rotate(-2.5deg);pointer-events:none;z-index:-1;
+}
+.on-home h1 span::before{
+  background:linear-gradient(#ffdc56 0%,#ffbe21 48%,#ffb10a 51%,#ef8604 100%);
+  clip-path:polygon(0 33%,.6% 25%,2% 25%,3% 36%,68% 36%,73% 32%,83% 6%,86% 0,98% 0,99.4% 6%,100% 18%,100% 82%,99.4% 94%,98% 100%,86% 100%,83% 94%,73% 68%,68% 64%,3% 64%,2% 75%,.6% 75%,0 67%);
+}
+.on-home h1 span::after{
+  background:#ffe783;
+  clip-path:polygon(69% 50%,88% 29%,98% 47%,88% 46%);
+}
 html body.on-home .page .mast #subtitle{font-size:21px;line-height:1.55;color:#1d385c;max-width:52%;text-wrap:balance}
 html:not([lang=en]) body.on-home .page .mast #subtitle{font-weight:500}
 .motto{display:block;margin-bottom:4px;font-weight:850;font-size:1.12em;line-height:1.45;color:var(--ink)}
@@ -144,7 +155,7 @@ body main.brief{grid-template-columns:1fr 1fr;min-height:0}
  html:root{--edge:5%}
  body .page header{height:98px;display:block;padding-block:0}
  html body .page header .brand{height:54px;font-size:21px;width:max-content;gap:7px}
- body .page header .brand img{width:31px;height:31px}
+ body .page header .brand img{width:34px;height:34px}
  html body .page header #nav{height:44px;gap:18px;font-size:14px;justify-content:flex-start}
  #nav .languages{position:absolute;right:var(--edge);top:12px;font-size:15px}
  #nav .open-desk{font-size:13px;gap:6px;margin-left:auto;height:33px;padding-inline:10px}
@@ -152,7 +163,7 @@ body main.brief{grid-template-columns:1fr 1fr;min-height:0}
  body.on-home .page .mast{height:auto;padding:32px var(--edge) 0;display:block;background:#e4f6ff}
  .on-home #sky{position:relative;width:calc(100% + 12%);height:clamp(196px,48vw,302px);margin:0 -6%;background-size:auto 100%;background-position:right bottom;mask-image:linear-gradient(transparent,#000 17%)}
  .on-home .mast .headline{padding:0}
- html body.on-home .page .mast .headline h1{font-size:47px;margin-bottom:16px}
+ html body.on-home .page .mast .headline h1{font-size:47px}
  html body.on-home .page .mast #subtitle{max-width:none;font-size:16px}
  .hero-actions{margin-top:19px;gap:10px}
  .takeoff,.browse{min-height:44px;font-size:15px;gap:8px;padding-inline:16px}
@@ -174,7 +185,6 @@ body main.brief{grid-template-columns:1fr 1fr;min-height:0}
 }
 @media(max-width:460px){
  html body.on-home .page .mast .headline h1{font-size:39px}
- .on-home h1 span:before{border-top-width:4px}
  .hero-actions a{padding-inline:14px}
  .ticket{padding-inline:16px}
  html body .page header #nav{gap:13px}
