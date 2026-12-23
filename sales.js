@@ -78,32 +78,6 @@ function inputPanel() {
     '<p class="muted" id="privacy">'+t('仅在本机处理，不会自动创建客户记录。','Processed on this device. No lead is created automatically.')+'</p>'+
     primary('try',t('准备跟进问题','Prepare follow-up questions'))+'</section>';
 }
-function drawIntro(){
-  const cases=[
-    ['demo',t('客户询盘 · 报价','Enquiry · Pricing'),t('18 个人，需要买 18 个账号吗？','Does a team of 18 need 18 accounts?')],
-    ['story/3',t('客户询盘 · 英文回信','Enquiry · Email review'),t('回信里能承诺「节省 50%」吗？','Can we promise 50% savings in our reply?')],
-    ['campaign-demo',t('广告投放 · 渠道对比','Ad spend · Channels'),t('点击更便宜，为什么每单反而更贵？','Why do cheaper clicks cost more per order?')]
-  ];
-  const steps=[
-    ['search','research',t('市场调研','Market research'),t('整理公开资料，找出值得追问的细节。','Turn public sources into discovery questions.')],
-    ['team','founders',t('创业者雷达','Founder radar'),t('了解深港团队怎么收费，准备访谈。','Compare business models and prepare interviews.')],
-    ['web','ads',t('广告分析','Campaign analysis'),t('比较不同渠道的线索成本和订单成本。','Compare costs per lead and per order.')],
-    ['edit','sales',t('销售工作台','Sales workspace'),t('梳理客户需求，起草回信和交接记录。','Review enquiries, draft replies and hand off leads.')],
-    ['list','review',t('转化复盘','Conversion review'),t('看各渠道的线索走到了销售的哪一步。','See how far leads progress by channel.')]
-  ];
-  $('subtitle').textContent=t('帮销售团队筛选线索、核算报价、跟进客户。','Qualify leads, check quotes and plan follow-ups.');
-  $('work').className='intro overview';
-  $('work').innerHTML=`<section class="case-list">
-    <h2>${ic('star')}${t('看模拟案例','Explore examples')}</h2>
-    <ol>${cases.map(([route,topic,question],i)=>`<li><a href="#/${route}">
-      <div><span>0${i+1} · ${topic}</span><h3>${question}</h3></div>${ic('arrow')}
-    </a></li>`).join('')}</ol>
-    </section><section class="purpose">
-    <h2>${t('用工具','Sales tools')}</h2>
-    <ol>${steps.map(([icon,route,label,text],i)=>`<li><a class="home-path" href="#/${route}">
-      <span class="badge b${i}">${ic(icon)}</span><div><h3>${label}</h3><p>${text}</p></div>${ic('next')}
-    </a></li>`).join('')}</ol></section>`;
-}
 function initInput(){
   $('material').value=inputText??'';
   refreshOrigin();
@@ -126,7 +100,14 @@ function practiceContent(l){
     (l.events.length?'<div class="timeline">'+l.events.map(evt=>'<div><time>'+e(formatTime(evt.at))+'</time><p>'+e(v(evt.text))+'</p><p class="next-line">'+e(evt.next)+'</p></div>').join('')+'</div>':
     '<p class="practice-help">'+t('可将 ERP 草稿暂存到这里。刷新页面后，临时笔记会清除。','Save an ERP draft here for this session. These notes clear on reload.')+'</p>')+'</section>';
 }
-function render() {
+function render(){
+  document.querySelector('.hero-actions')?.remove();
+  const home=onIntro()&&!Story.matches(location.hash)&&!/^#\/(demo\/[1-4]|campaign-demo|check|qualify)$/.test(location.hash);
+  document.body.classList.toggle('on-home',home);
+  paintPage();
+  Flight.navigation(home);
+}
+function paintPage() {
   document.documentElement.lang={cn:'zh-CN',hk:'zh-HK',en:'en'}[locale];
   const story=Story.matches(location.hash);
   const guided=location.hash==='#/campaign-demo'||/^#\/demo\/[1-4]$/.test(location.hash);
@@ -143,13 +124,6 @@ function render() {
   const active=report(), intro=onIntro();
   const section=location.hash.slice(2),marketing=['ads','research','founders'].includes(section);
   document.title=(marketing?(section==='ads'?t('广告分析','Campaigns'):t('市场调研','Research'))+' · ':active?t('转化复盘','Conversion review')+' · ':'')+'AI Sales Copilot';
-  $('nav').innerHTML='<a href="#/intro" '+(intro?'aria-current="page"':'')+'>'+t('首页','Home')+'</a>'+
-    '<a href="#/research" '+(['research','founders'].includes(section)?'aria-current="page"':'')+'>'+t('市场调研','Research')+'</a>'+
-    '<a href="#/ads" '+(section==='ads'?'aria-current="page"':'')+'>'+t('广告分析','Campaigns')+'</a>'+
-    '<a href="#/sales" '+(section==='sales'?'aria-current="page"':'')+'>'+t('销售工作台','Workspace')+'</a>'+
-    '<a href="#/review" '+(active?'aria-current="page"':'')+'>'+t('转化复盘','Review')+'</a>'+
-    '<label class="languages">'+ic('globe')+'<span>'+languages[locale]+'</span>'+ic('down')+
-    '<select id="locale" aria-label="语言 / Language">'+langOpts(locale)+'</select></label>';
   $('subtitle').textContent=t('从市场调研到销售跟进','Market research and sales follow-up');
   $('foot').innerHTML='<button data-do="about">'+(canStore?t('本机处理 · 邮件仅生成草稿','Local processing · Drafts only'):t('仅本次会话','Session only'))+'</button>'+
     ((intro||marketing)?'<button data-do="about">'+t('工作原理','How it works')+ic('next')+'</button>':'<button data-do="reset">'+ic('reset')+t('清空即时分析','Clear quick analysis')+'</button>');
@@ -158,8 +132,11 @@ function render() {
     $('subtitle').textContent=t('从开源项目到第一笔订单','From open source to a first sale');
     $('foot').innerHTML='<span>'+t('公开资料研究 · 不是实际客户记录','Public research · Not customer records')+'</span><span>'+t('仅在本机处理','Local only')+'</span>';
   }
-  if(marketing)return Market.render(section);
-  if(intro)return drawIntro();
+  if(section==='check'||section==='qualify')return Flight.scenario(section);
+  if(intro)return Flight.home();
+  document.querySelector('.headline h1').textContent=Flight.name(section);
+  if(marketing){if(section!=='founders')$('subtitle').textContent=Flight.summary(section);return Market.render(section);}
+  $('subtitle').textContent=active?t('从获客渠道到签约','From first contact to closed deals'):t('从客户原话整理需求、回信和交接记录。','Turn client notes into questions, replies and ERP records.');
   $('work').className=active?'review':'workspace';
   if(active) return drawReview();
   const l=current();
@@ -319,6 +296,7 @@ document.addEventListener('click',ev=>{
   if(el.dataset.topic!==undefined){
     const topic=v(topics[Number(el.dataset.topic)]);
     const box=$('material');
+    if(!box){inputText=topic;practice=newPractice(topic);render();return;}
     const existing=box.value.trim();
     const justTopic=topics.some(t=>v(t)===existing);
     if(!existing||justTopic)box.value=topic;
@@ -329,6 +307,10 @@ document.addEventListener('click',ev=>{
   if(idx!==undefined){tab=Number(idx);drawCopilot();return;}
   switch(action){
     case 'back':location.hash='#/sales';break;
+    case 'use-brief':
+      if(!$('brief-note')?.value.trim())return;
+      practice=newPractice($('brief-note').value.trim());
+      inputText=practice.note;switchLead('practice');break;
     case 'restore':inputText=null;$('material').value='';refreshOrigin();$('material').focus();break;
     case 'try':{
       const typed=$('material').value.trim();
@@ -355,6 +337,7 @@ document.addEventListener('click',ev=>{
       popup(t('工作原理','How it works'),'<p>'+
         (isLocal?t('本机使用多语言 MiniLM 和关键词匹配客户管理、任务、财务、人事和招聘场景。模型不可用时使用关键词匹配。','On-device MiniLM and keywords identify possible CRM, task, finance, HR and recruitment needs. If the model is unavailable, keyword rules are used.'):t('此版本在浏览器内用 TF-IDF 样例相似度和关键词匹配五类业务场景，不会调用外部大模型。','This version uses TF-IDF similarity and keywords for five business areas in your browser. No external LLM is called.'))+
         '</p><p>'+t('跟进问题、邮件和 ERP 草稿由模板辅助整理，需要人工审核。系统不会自动发信或写入外部 ERP。','Review the suggested questions, email and ERP draft before use. Templates help organise the text. Nothing is sent or written to an external ERP.')+'</p><p>'+
+        t('回信审核将示例客户的条件与草稿逐句对照。参考回信是写好的示例。只有浏览器已有本机模型且你主动选择时，才会调用本机 AI 改写。','Reply review checks sentences against the sample case using local rules. The comparison draft is a written example. AI rewriting runs only on request when a model is already available on the device.')+'</p><p>'+
         t('市场资料、投放数据和即时分析在刷新后清除。手动录入的线索只保存在当前浏览器。','Research, campaign data and quick analyses clear on refresh. Leads you add stay in this browser.')+'</p>');
       break;
     case 'reset':
@@ -453,9 +436,11 @@ document.addEventListener('submit',ev=>{
   $('popup').close();persist();render();
 });
 window.addEventListener('hashchange',()=>{$('toast').hidden=true;if($('popup').open)$('popup').close();render();window.scrollTo(0,0);
+  Flight.scrollToSection();
   if(Story.matches(location.hash)){
     const heading=document.querySelector('.headline h1');
     heading.tabIndex=-1;heading.focus({preventScroll:true});
   }
 });
 render();
+Flight.scrollToSection();

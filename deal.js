@@ -51,10 +51,24 @@ const Deal = (() => {
   function review(text, deal) {
     if (!text.trim()) return ['empty'];
     const issues = [];
-    if (/\b(?:call you|phone you|give you a call|schedule (?:a )?call|book a call|ring you)\b|给您打电话|致电|致電/i.test(text)) issues.push('channel');
-    if (/\b(?:can|will|['’]ll|do|does|supports?|offers?)\s+(?:automatically\s+)?(?:migrate|sync|import|integrate|transfer|bring over|WhatsApp)\b/i.test(text)) issues.push('feature');
-    if (/\b(?:will|can|shall|promise to|['’]ll)\s+(?:send|issue|provide|deliver|quote|have|share).{0,65}\b(?:by|before|within|Wednesday)\b/i.test(text)) issues.push('time');
-    if ([...text.matchAll(/(\d+)\s+(?:logins?|seats?|accounts?|licences?|licenses?)\b/ig)].some(m=>Number(m[1])!==deal.seats)) issues.push('count');
+    const outreach = text.replace(/\b(?:won['’]t|will not|do not|don['’]t|not going to)\s+(?:call|phone|ring) you\b|(?:不会|不會|无需|無需|不再)(?:致电|致電|给您打电话|給您打電話)/gi,'');
+    if (/\b(?:call you|phone you|give you a call|schedule (?:a )?call|book a call|ring you)\b|给您打电话|給您打電話|致电|致電/i.test(outreach)) issues.push('channel');
+    const clauses = text.split(/(?<=[.!?。！？])\s*|[,，;；]|\b(?:but|however|though)\b/i).map(s=>s.trim()).filter(Boolean);
+    const cautious = /\b(?:check whether|check if|confirm whether|confirm if|need to check|will check|subject to|depends on|not sure whether|may be able to|might be able to|cannot confirm|can't confirm|before confirming)\b|待核实|需核实|需要确认|尚未确认|未确认|能否|是否|需.{0,9}(?:确认|確認|核实|核實)|(?:无法|無法|尚未)(?:确认|確認)/i;
+    const feature = /\b(?:will|can|shall|['’]ll|do|does|supports?|offers?)\s+(?:(?:automatically|all|your|our)\s+)*(?:migrate|sync|import|integrate|transfer|bring over|carry over|be there|remain|retain|keep|have|own|include)(?:\s+\w+){0,7}\b|\b(?:WhatsApp|WeChat)\s+(?:history|chats?|messages?)\s+(?:will|shall|can|['’]ll)\s+(?:carry over|be there|transfer|migrate|remain|be retained)\b|(?:全部|所有|所有的)?(?:迁移|轉移|转移|迁过来|迁过來|搬过来|搬過來)|(?:每位|所有|全部)\s*\d*\s*(?:员工|員工|用户|用戶).*?(?:各自|自己的|独立的|登入|登录|账号|帳號)|(?:聊天记录|聊天紀錄|聊天记录|历史记录|歷史記錄).*?(?:自动|自動|可以|会|將會|都).*?(?:迁|轉|搬)/i;
+    const access = /(?:all\s+)?(\d+)\s+(?:staff|employees|people|team members|users)\s+(?:will|can)\s+(?:each\s+)?(?:have|get|need)\s+(?:their own|a|individual|separate)\s+(?:login|account|access)s?|(?:所有|全部)?\s*(\d+)\s*(?:名|位)?(?:员工|員工|用户|用戶|人).{0,14}?(?:登入|登录|账号|帳號)/gi;
+    const wrongAccess = [...text.matchAll(access)].some(m=>Number(m[1]||m[2])!==deal.seats);
+    const fullAccess = /(?:每位|全员|全員|所有|全部).{0,16}(?:账号|帳號|账户|帳戶|登录|登入)|\b(?:all staff|everyone|every \w+|each \w+|whole team)\b.{0,38}\b(?:account|log ?in|access|seat)s?\b/i;
+    if (deal.seats<team && clauses.some(c=>fullAccess.test(c.replace(access,''))&&!cautious.test(c)&&!/[?？]$/.test(c))) issues.push('count');
+    if (clauses.some(c=>{
+      if(cautious.test(c))return false;
+      const subject=c.replace(access,'');
+      const migration=/\b(?:chats?|messages?|history|conversation|WhatsApp|WeChat|records?|data|sync|import|transfer|migrate|integrate|migration)\b|迁移|遷移|迁过|轉移|转移|搬过|聊天|对话|紀錄|记录|消息|訊息/i;
+      const promised=/(?:对话|记录|消息|紀錄|訊息).{0,14}(?:保留|导入|匯入|同步|转移|遷移)|(?:可以|支持|会|自動|自动).{0,8}(?:同步|迁移|遷移|导入|匯入)/i;
+      return migration.test(subject)&&(feature.test(subject)||promised.test(subject));
+    })) issues.push('feature');
+    if (clauses.some(c=>/\b(?:will|can|shall|promise to|['’]ll)\s+(?:send|issue|provide|deliver|quote|have|share|launch|go live).{0,65}\b(?:by|before|within|Wednesday|June|July|August|September|October|November|December|January|February|March|April|May)\b|(?:保证|承诺|会|将于|將於).{0,20}(?:上线|上線|交付|提供)/i.test(c) && !cautious.test(c))) issues.push('time');
+    if (!issues.includes('count') && (wrongAccess || [...text.matchAll(/(\d+)\s+(?:separate |individual )?(?:logins?|seats?|accounts?|licences?|licenses?)\b/ig)].some(m=>Number(m[1])!==deal.seats))) issues.push('count');
     const prices = [...text.matchAll(/(?:HKD\s*|HK\$|\$)\s*([\d,]+(?:\.\d+)?)/ig)];
     if (prices.some(m => Number(m[1].replaceAll(',','')) !== budget)) issues.push('price');
     if (ClaimReview.check(text,'').some(r=>r.status==='review') && !issues.length) issues.push('claim');
