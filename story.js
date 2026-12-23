@@ -117,7 +117,7 @@ const Story=(()=>{
       [done?t('交给销售复核','Final check'):t('核对销售承诺','Check the claim'),done?t('草稿仅供复核，没有发送邮件。','Draft only. No email has been sent.'):t('把测试语句与产品资料放在一起看。','Compare the proposed claim with the product notes.')]
     ];
     const [title,sub]=titles[n-1];
-    document.title=nameplates()[n-1]+' · AI Sales Copilot';
+    document.title=nameplates()[n-1]+' · '+siteTitle;
     document.querySelector('.headline h1').textContent=title;
     $('subtitle').textContent=sub;
     const toolsLabel=t('返回首页','Home');

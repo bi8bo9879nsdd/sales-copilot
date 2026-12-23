@@ -1,5 +1,6 @@
 'use strict';
 const $ = id=>document.getElementById(id);
+const siteTitle = document.title;
 const escapeText = s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const e=escapeText, t=tr, v=value;
 const storeKey='sales-copilot.workspace.v3';
@@ -114,7 +115,6 @@ function paintPage() {
   const page=document.querySelector('.page');
   page.classList.toggle('tour-page',guided||story);
   page.classList.toggle('story-page',story);
-  $('wordmark').textContent=story?'AI Sales Copilot':'Copilot';
   document.querySelector('.brand').href='#/intro';
   if(!guided)Tour.leave();
   if(!story)Story.leave();
@@ -123,12 +123,11 @@ function paintPage() {
   document.querySelector('.headline h1').innerHTML='AI Sales <span>Copilot</span>';
   const active=report(), intro=onIntro();
   const section=location.hash.slice(2),marketing=['ads','research','founders'].includes(section);
-  document.title=(marketing?(section==='ads'?t('广告分析','Campaigns'):t('市场调研','Research'))+' · ':active?t('转化复盘','Conversion review')+' · ':'')+'AI Sales Copilot';
+  document.title=intro?siteTitle:Flight.name(section)+' · '+siteTitle;
   $('subtitle').textContent=t('从市场调研到销售跟进','Market research and sales follow-up');
   $('foot').innerHTML='<button data-do="about">'+(canStore?t('本机处理 · 邮件仅生成草稿','Local processing · Drafts only'):t('仅本次会话','Session only'))+'</button>'+
     ((intro||marketing)?'<button data-do="about">'+t('工作原理','How it works')+ic('next')+'</button>':'<button data-do="reset">'+ic('reset')+t('清空即时分析','Clear quick analysis')+'</button>');
   if(section==='founders'){
-    document.title=t('创业者雷达','Founder radar')+' · AI Sales Copilot';
     $('subtitle').textContent=t('从开源项目到第一笔订单','From open source to a first sale');
     $('foot').innerHTML='<span>'+t('公开资料研究 · 不是实际客户记录','Public research · Not customer records')+'</span><span>'+t('仅在本机处理','Local only')+'</span>';
   }

@@ -165,7 +165,7 @@ ${draft()}`;
     const titles=[t('哪个渠道的每单成本更低？','Which channel brings in orders for less?'),t('客户最在意什么？','What matters most to this buyer?'),t('哪些承诺需要先核实？','What can we promise in the reply?'),t('同事接手时需要知道什么？','What does the next salesperson need?')];
     const next=[t('查看一条 Google 询盘','Open a Google lead'),t('准备英文回复','Draft a reply'),t('整理交接单','Prepare handover'),t('重新演示','Restart demo')];
     const notices=[t('仅模拟，不保存客户记录','No customer records are saved'),t('切换「费用 / 隐私」，看看追问如何变化。','Switch between fees and privacy to change the follow-up.'),t('仅在本机核对，不发送邮件','Checked locally. No email is sent.'),t('未写入外部系统。','No CRM changes. ')+`<a class="tour-workspace" href="#/intro">${t('用自己的材料试试','Try your own notes')}</a>`];
-    document.title=steps()[n-1]+' · '+t('互动演示','Interactive demo')+' · AI Sales Copilot';
+    document.title=steps()[n-1]+' · '+t('互动演示','Interactive demo')+' · '+siteTitle;
     document.querySelector('.headline h1').textContent=t('从广告到询盘','From ad to enquiry');
     $('subtitle').textContent=t('跟进一条 ERP 软件询盘，从广告点击到销售交接。','Follow an ERP sales lead from first click to handover.');
     $('nav').innerHTML=`<a href="#/intro">${t('退出演示','Exit demo')}${ic('close')}</a><label class="languages">${ic('globe')}<span>${languages[locale]}</span>${ic('down')}<select id="locale" aria-label="语言 / Language">${langOpts(locale)}</select></label>`;

@@ -122,7 +122,7 @@ const FollowUp = (() => {
   const progress=n=>Tour.progress(n,[t('客户来信','Enquiry'),t('核算预算','Budget'),t('跟进交接','Handoff')],i=>['#/demo','#/story/scope','#/story/handoff'][i-1]);
   function render(final){
     const title=final?t('跟进与交接','Sales handoff'):t('Alex 回信了','Alex replies');
-    document.title=title+' · AI Sales Copilot';
+    document.title=title+' · '+siteTitle;
     document.querySelector('.headline h1').textContent=title;
     $('subtitle').textContent=final?t('销售、产品团队各自还要确认什么？','What still needs checking before a quote?'):t('知道谁要登录后，预算够用吗？','Will the subscription fit the budget?');
     const work=$('work');

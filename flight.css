@@ -11,6 +11,7 @@ body.on-home{background:white}
 body .page header{position:relative;display:flex;align-items:center;gap:32px;height:76px;padding:0 var(--edge);background:white;border:0;z-index:10}
 html body .page header .brand{font:950 25px/1 var(--font);letter-spacing:0;white-space:nowrap;gap:10px}
 body .page header .brand img{width:39px;height:39px}
+#wordmark span{color:var(--blue)}
 html body .page header #nav{display:flex;position:static;justify-content:flex-end;flex:1;width:auto;gap:32px;font-size:16px;height:100%;font-weight:800}
 #nav a,#nav summary{display:flex;align-items:center;justify-content:center;cursor:pointer;list-style:none;gap:6px}
 #nav a:after{display:none}
@@ -37,7 +38,10 @@ body.on-home .page .mast{height:clamp(426px,34vw,655px);padding-block:0;backgrou
 html body.on-home .page .mast .headline h1{font-size:78px;font-weight:1000;line-height:1.1;white-space:nowrap;color:#0d214b;margin-bottom:24px}
 .on-home h1 span{display:inline-block;color:#1559ea;position:relative}
 .on-home h1 span:before{position:absolute;content:"";inset:auto 0 0 3%;height:9%;border-radius:50%;border-top:6px solid #ffbe27;transform:rotate(-3deg);z-index:-1}
-html body.on-home .page .mast #subtitle{font-size:21px;line-height:1.55;color:#1d385c;max-width:52%}
+html body.on-home .page .mast #subtitle{font-size:21px;line-height:1.55;color:#1d385c;max-width:52%;text-wrap:balance}
+html:not([lang=en]) body.on-home .page .mast #subtitle{font-weight:500}
+.motto{display:block;margin-bottom:4px;font-weight:850;font-size:1.12em;line-height:1.45;color:var(--ink)}
+.signature{font-weight:800;color:var(--ink)}
 .hero-actions,.brief-ops{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:29px}
 .takeoff,.browse{display:inline-flex;justify-content:center;align-items:center;gap:14px;padding:0 24px;min-height:52px;border:1px solid transparent;border-radius:8px;font-size:17px;font-weight:850;transition:background .18s,transform .18s}
 .takeoff{color:white;background:var(--blue);box-shadow:0 5px 10px #1350c01c}

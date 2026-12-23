@@ -18,7 +18,6 @@ const Flight=(()=>{
   const summary=k=>v(catalog[k].slice(2,4));
   const menu=(full=false)=>Object.entries(tools).map(([k,item])=>`<a href="#/${k}">${ic(item[4])}<span>${name(k)}${full?'<small>'+summary(k)+'</small>':''}</span>${ic('next')}</a>`).join('');
   function navigation(home){
-    $('wordmark').textContent='Sales Copilot';
     const route=location.hash.slice(2);
     const focus=home&&!['scenarios','tools'].includes(route)?'intro':home?route:tools[route]?'tools':'scenarios';
     const active=id=>id===focus?' aria-current="page"':'';
@@ -29,14 +28,16 @@ const Flight=(()=>{
       <a class="open-desk" href="#/${route==='sales'?'intro':'sales'}">${route==='sales'?t('返回首页','Overview'):t('打开工作台','Open workspace')}${ic('arrow')}</a>`;
   }
   function home(){
-    $('subtitle').innerHTML=t('从客户第一封来信，到销售交接。<br>问清需求，算好报价，再检查回信里的每个承诺。','Turn customer enquiries into clear next steps.<br>Check a quote, review a reply and prepare a handover.');
+    const motto=t('想飞翔的我们有翅膀，想远航的我们有船桨！','Wings to fly. Oars to cross the sea.');
+    $('subtitle').innerHTML='<span class="motto">'+motto+'</span>'+
+      t('核对报价、审核回信、准备交接单。','Check quotes, review replies and prepare handovers.');
     $('subtitle').insertAdjacentHTML('afterend',`<div class="hero-actions"><a class="takeoff" href="#/demo">${t('体验报价案例','Try a scenario')}${ic('arrow')}</a><a class="browse" href="#/tools">${t('浏览工具','Explore tools')}</a></div>`);
     $('work').className='flight-home';
     $('work').innerHTML=`<section id="scenarios"><h2>${t('选一个场景试试','Choose a scenario')}</h2>
       <div class="tickets">${Object.keys(cases).map((id,i)=>`<a class="ticket t${i}" href="#/${id}">
         <div><h3>${name(id)}</h3><p>${summary(id)}</p>${ic('arrow')}</div><span class="ticket-art" aria-hidden="true"></span></a>`).join('')}</div>
       </section><section id="tools"><h2>${t('销售工具','Sales tools')}</h2><div class="tool-list">${menu(true)}</div></section>`;
-    $('foot').innerHTML=`<span>${t('案例使用模拟数据 · 邮件仅生成草稿','Sample scenarios · Drafts only, nothing sent')}</span><button data-do="about">${t('工作原理','How it works')}${ic('next')}</button>`;
+    $('foot').innerHTML=`<span class="signature" lang="en">Powered by AI. Steered by you.</span><span>${t('案例使用模拟数据 · 邮件仅生成草稿','Sample scenarios · Drafts only, nothing sent')}</span><button data-do="about">${t('工作原理','How it works')}${ic('next')}</button>`;
   }
   function scrollToSection(){
     const route=location.hash.slice(2);
@@ -47,7 +48,7 @@ const Flight=(()=>{
   const lead=()=>t('我们做跨境批发。销售线索都记在 Excel 表里，交接时总有人忘了跟进。我们想下周先试用，有没有演示？','We’re a cross-border wholesaler. We track leads in Excel and miss follow-ups when sales reps hand over accounts. Could we see a demo next week?');
   function scenario(key){
     const check=key==='check';
-    document.title=name(key)+' · AI Sales Copilot';
+    document.title=name(key)+' · '+siteTitle;
     document.querySelector('.headline h1').textContent=name(key);
     $('subtitle').textContent=check?t('模拟案例 · Alex 只接受邮件联系，6 人需要登录，预算为每月 HK$3,000。','Sample case · Alex requested email only, 6 logins and a monthly budget of HK$3,000.'):summary(key);
     $('work').className='brief';
