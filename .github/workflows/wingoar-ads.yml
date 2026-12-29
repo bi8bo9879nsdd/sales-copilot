@@ -1,0 +1,62 @@
+name: WingOar daily ad benchmarks
+
+on:
+  schedule:
+    # 07:23 Asia/Shanghai. Keep the run independent of any website build.
+    - cron: '23 23 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+concurrency:
+  group: wingoar-daily-benchmarks
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          sparse-checkout: wingoar-benchmarks
+      - name: Test data checks and check the source
+        working-directory: wingoar-benchmarks
+        run: |
+          python3 -B -m unittest discover -v
+          python3 -B refresh.py
+      - name: Record monthly verification and publish verified changes
+        working-directory: wingoar-benchmarks
+        run: |
+          set -euo pipefail
+          python3 -B - <<'PY'
+          import datetime, json, os
+          from pathlib import Path
+          from refresh import load_existing, write_atomic
+          data = load_existing()
+          log = Path("monthly-check.json")
+          previous = json.loads(log.read_text()) if log.exists() else {}
+          now = datetime.datetime.now(datetime.timezone.utc)
+          if previous.get("month") != now.strftime("%Y-%m"):
+              write_atomic({
+                  "month": now.strftime("%Y-%m"),
+                  "first_success_utc": now.isoformat(timespec="seconds"),
+                  "run": os.environ["GITHUB_RUN_ID"],
+                  "window": data["window"],
+                  "validated_metrics": 58,
+                  "published_revision": data["revision"],
+              }, log)
+          PY
+          git add -- benchmarks.json monthly-check.json
+          if git diff --cached --quiet -- benchmarks.json; then
+            echo "Verified all 58 metrics. Benchmark values and reporting period unchanged." >> "$GITHUB_STEP_SUMMARY"
+            git diff --cached --quiet -- monthly-check.json && exit 0
+            message="Record monthly WingOar source verification"
+          else
+            message="Refresh WingOar public ad benchmarks"
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "$message" -- benchmarks.json monthly-check.json
+          git push origin HEAD:main
+          echo "$message" >> "$GITHUB_STEP_SUMMARY"
